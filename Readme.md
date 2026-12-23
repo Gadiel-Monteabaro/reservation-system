@@ -24,3 +24,13 @@ Esqui3.Api/
 ├── Dtos/
 └── Models/
 ```
+
+## Modelos y Contexto de Base de Datos (`Models/` y `Data/`)
+
+En este paso se definieron las primeras entidades del negocio y el puente hacia MySQL con **Entity Framework Core**.
+
+| Archivo | Qué hace | Equivalente / idea en Django |
+| :--- | :--- | :--- |
+| **`Models/TipoCancha.cs`** | Representa la tabla de tipos de cancha (por ejemplo: Fútbol 5, Pádel, Tenis). Define sus columnas como propiedades C#. | Una clase en `models.py` (ej. `class TipoCancha(models.Model)`). |
+| **`Models/Cancha.cs`** | Representa la tabla de canchas. Se relaciona con `TipoCancha` (normalmente con una clave foránea `TipoCanchaId` y su propiedad de navegación). | Un modelo en `models.py` con un `models.ForeignKey(TipoCancha, ...)`. |
+| **`Data/AppDbContext.cs`** | Hereda de `DbContext` (o `IdentityDbContext` si ya incluye usuarios). Registra los `DbSet<T>` (`TiposCancha`, `Canchas`) que le indican a EF Core qué tablas mapear y consultar en la BD. | No hay un único archivo igual: combina parte de `settings.py` (conexión/gestión del ORM) y el `objects` manager que usás para hacer consultas (`Cancha.objects.all()`). |
