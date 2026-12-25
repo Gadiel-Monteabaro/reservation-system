@@ -80,3 +80,13 @@ Configura cómo **Entity Framework Core** traduce las entidades a tablas al gene
 | **`Program.cs` (`AddDbContext` + `UseSqlite`)**        | Registra `AppDbContext` en el contenedor de dependencias usando SQLite.                                        | Configuración interna del ORM al iniciar. |
 | **`Program.cs` (`AddControllers` + `AddJsonOptions`)** | Activa los controladores y configura JSON en `snake_case` (`SnakeCaseLower`) y enums como texto en minúsculas. | Configuración JSON / renderers en DRF.    |
 | **`Program.cs` (`app.MapControllers()`)**              | Conecta las rutas definidas con atributos (`[Route]`, `[HttpGet]`) al pipeline HTTP.                           | Incluir las rutas en `urls.py`.           |
+
+## Datos iniciales / Seed (`Data/DbSeeder.cs`)
+
+Al iniciar la aplicación, `DbSeeder` se encarga de preparar la base de datos y cargar los primeros datos de prueba/configuración de forma **idempotente** (si lo corrés dos veces, no duplica registros).
+
+| Bloque                           | Qué hace                                                                                                                                           | Equivalente / idea en Django                                                                              |
+| :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **`db.Database.MigrateAsync()`** | Crea la base de datos si no existe y aplica las migraciones pendientes al arrancar.                                                                | Correr `python manage.py migrate` antes de levantar el servidor.                                          |
+| **`SeedCanchasAsync` (Tipos)**   | Busca `"Futbol 8"` y `"Futbol 11"`; si no existen, los crea.                                                                                       | `TipoCancha.objects.get_or_create(...)` en un comando personalizado (`management/commands`) o `loaddata`. |
+| **`SeedCanchasAsync` (Canchas)** | Crea las canchas `Cancha 1` a `Cancha 13` (1–10 Fútbol 11 césped natural, 11 Fútbol 11 sintético, 12–13 Fútbol 8 sintético) si todavía no existen. | Mismo patrón `get_or_create` dentro de un loop o una fixture JSON.                                        |
