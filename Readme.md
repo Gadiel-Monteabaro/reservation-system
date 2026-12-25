@@ -1,6 +1,6 @@
 # Esqui3 — Inicialización del proyecto (.NET)
 
-Este documento resume los comandos iniciales para crear la solución y el backend API, pensado para alguien que viene de **Django** y está dando sus primeros pasos en **C# / .NET**.
+Este documento resume la configuración inicial de la solución y el backend API, pensado para alguien que viene de **Django** y está dando sus primeros pasos en **C# / .NET**.
 
 ## Comandos ejecutados
 
@@ -15,6 +15,18 @@ dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore
 dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
 ```
 
+| Comando / Paquete                                   | Qué hace                                                                       | Equivalente / idea en Django                                      |
+| :-------------------------------------------------- | :----------------------------------------------------------------------------- | :---------------------------------------------------------------- |
+| `dotnet new sln -n Esqui3`                          | Crea la **solución** (`.sln`), un contenedor para agrupar uno o más proyectos. | Carpeta raíz donde conviven tu proyecto Django y otros servicios. |
+| `dotnet new webapi -n Esqui3.Api`                   | Crea el proyecto de API REST con configuración base.                           | `django-admin startproject` + una app base de API.                |
+| `dotnet sln add Esqui3.Api`                         | Registra el proyecto dentro de la solución para compilarlos y abrirlos juntos. | Vincular una app/módulo al proyecto principal.                    |
+| `Microsoft.EntityFrameworkCore.Design`              | Habilita herramientas de consola para migraciones.                             | `makemigrations` / `migrate`.                                     |
+| `Pomelo.EntityFrameworkCore.MySql`                  | Proveedor de EF Core para **MySQL / MariaDB**.                                 | Driver MySQL en `DATABASES` (`mysqlclient` / `PyMySQL`).          |
+| `Microsoft.AspNetCore.Identity.EntityFrameworkCore` | Tablas y utilidades para usuarios, roles y contraseñas.                        | `django.contrib.auth`.                                            |
+| `Microsoft.AspNetCore.Authentication.JwtBearer`     | Valida tokens **JWT** en peticiones entrantes.                                 | `djangorestframework-simplejwt`.                                  |
+
+> **Nota sobre la base de datos:** Actualmente se usa **SQLite** temporalmente en desarrollo (por compatibilidad de `Pomelo` con la versión de .NET instalada). La estructura de `AppDbContext` está lista para migrar a MySQL cuando salga la versión compatible.
+
 ## Estructura de carpetas (`Esqui3.Api/`)
 
 ```text
@@ -25,21 +37,46 @@ Esqui3.Api/
 └── Models/
 ```
 
+| Carpeta            | Qué va acá                                                                                                     | Equivalente / idea en Django          |
+| :----------------- | :------------------------------------------------------------------------------------------------------------- | :------------------------------------ |
+| **`Models/`**      | Clases que representan las tablas de la base de datos.                                                         | `models.py`                           |
+| **`Data/`**        | Configuración de EF Core (`AppDbContext`) y migraciones.                                                       | Configuración del ORM + `migrations/` |
+| **`Dtos/`**        | **Data Transfer Objects**: clases para recibir o devolver datos por la API sin exponer las entidades de la BD. | `serializers.py` (DRF)                |
+| **`Controllers/`** | Endpoints HTTP (`GET`, `POST`, `PUT`, `DELETE`).                                                               | `views.py` + `urls.py`                |
+
 ## Modelos y Contexto de Base de Datos (`Models/` y `Data/`)
 
-En este paso se definieron las primeras entidades del negocio y el puente hacia MySQL con **Entity Framework Core**.
+| Archivo                    | Qué hace                                                                                                      | Equivalente / idea en Django                     |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------ | :----------------------------------------------- |
+| **`Models/TipoCancha.cs`** | Representa los tipos de cancha (ej. Fútbol 5, Pádel, Tenis).                                                  | `class TipoCancha(models.Model)` en `models.py`. |
+| **`Models/Cancha.cs`**     | Representa las canchas y se relaciona con `TipoCancha` mediante `TipoId`.                                     | Modelo con `models.ForeignKey(TipoCancha, ...)`. |
+| **`Data/AppDbContext.cs`** | Hereda de `DbContext`. Registra los `DbSet<T>` (`TiposCancha`, `Canchas`) que actúan como puente hacia la BD. | Parte de `settings.py` + el manager `objects`.   |
 
-| Archivo | Qué hace | Equivalente / idea en Django |
-| :--- | :--- | :--- |
-| **`Models/TipoCancha.cs`** | Representa la tabla de tipos de cancha (por ejemplo: Fútbol 5, Pádel, Tenis). Define sus columnas como propiedades C#. | Una clase en `models.py` (ej. `class TipoCancha(models.Model)`). |
-| **`Models/Cancha.cs`** | Representa la tabla de canchas. Se relaciona con `TipoCancha` (normalmente con una clave foránea `TipoCanchaId` y su propiedad de navegación). | Un modelo en `models.py` con un `models.ForeignKey(TipoCancha, ...)`. |
-| **`Data/AppDbContext.cs`** | Hereda de `DbContext` (o `IdentityDbContext` si ya incluye usuarios). Registra los `DbSet<T>` (`TiposCancha`, `Canchas`) que le indican a EF Core qué tablas mapear y consultar en la BD. | No hay un único archivo igual: combina parte de `settings.py` (conexión/gestión del ORM) y el `objects` manager que usás para hacer consultas (`Cancha.objects.all()`). |
+### `OnModelCreating` en `AppDbContext.cs` (esquema, no validación de API)
+
+Configura cómo **Entity Framework Core** traduce las entidades a tablas al generar migraciones (no reemplaza la validación de los **DTOs**):
+
+- **Columnas y restricciones:** `HasMaxLength`, `IsRequired`, `HasIndex(...).IsUnique()`.
+- **Conversión de enums:** `HasConversion(...)` guarda `EstadoCancha` en minúsculas (`disponible` / `mantenimiento`), similar a `TextChoices`.
+- **Relaciones y borrado:** `OnDelete(DeleteBehavior.Restrict)` equivale a `on_delete=models.PROTECT`.
+
+> **Nota SQLite:** SQLite no aplica `HasMaxLength` como límite estricto en disco (lo guarda como texto). Para garantizar límites de longitud en desarrollo con SQLite, apoyate también en la validación de los **DTOs**.
 
 ## DTOs y Controladores (`Dtos/` y `Controllers/`)
 
-Con los modelos y el `AppDbContext` listos, se agregó la capa que expone y recibe los datos por HTTP para **Cancha**.
+| Archivo / bloque                       | Qué hace                                                                                                                                                               | Equivalente / idea en Django                    |
+| :------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- |
+| **`Dtos/CanchaDto.cs`**                | Define qué campos exactos se envían o reciben en la API para no exponer la entidad completa de la BD.                                                                  | `serializers.py` (DRF).                         |
+| **`Controllers/CanchasController.cs`** | Expone `GET /api/v1/canchas` y `GET /api/v1/canchas/{id}`. Recibe `AppDbContext` por inyección en el constructor y proyecta directo a `CanchaDto` con `Select(ToDto)`. | `views.py` + `urls.py` (`APIView` / `ViewSet`). |
+| **`AsNoTracking()`**                   | Indica que la consulta es de solo lectura (no rastrea cambios en memoria, más liviano en `GET`).                                                                       | Similar a usar `.values()` / `.values_list()`.  |
 
-| Archivo | Qué hace | Equivalente / idea en Django |
-| :--- | :--- | :--- |
-| **`Dtos/CanchaDto.cs`** *(o los DTOs de lectura/creación)* | Define qué campos exactos se envían o se reciben en la API (por ejemplo, sin exponer la entidad completa de la BD ni propiedades innecesarias). | `serializers.py` en Django REST Framework (`ModelSerializer`). |
-| **`Controllers/CanchasController.cs`** | Expone los endpoints REST (`GET`, `POST`, `PUT`, `DELETE`). Recibe la petición, trabaja con los DTOs, consulta/guarda a través de `AppDbContext` y devuelve el código HTTP correspondiente (`200`, `201`, `400`, `404`). | `views.py` + `urls.py` (en .NET las rutas suelen definirse directo arriba de la clase/método con atributos como `[Route("api/[controller]")]`, `[HttpGet]`, `[HttpPost]`). |
+> **Flujo de una petición:** Cliente (Angular) → **Controller** → **`AppDbContext`** (consulta/guarda el **Model** en la BD) → **Controller** (devuelve el **DTO** en JSON).
+
+## Configuración y arranque (`appsettings.json` y `Program.cs`)
+
+| Archivo / bloque                                       | Qué hace                                                                                                       | Equivalente / idea en Django              |
+| :----------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
+| **`appsettings.json` (`ConnectionStrings:Default`)**   | Guarda la cadena de conexión a SQLite (`Data Source=esquiu3.db`).                                              | `DATABASES` en `settings.py`.             |
+| **`Program.cs` (`AddDbContext` + `UseSqlite`)**        | Registra `AppDbContext` en el contenedor de dependencias usando SQLite.                                        | Configuración interna del ORM al iniciar. |
+| **`Program.cs` (`AddControllers` + `AddJsonOptions`)** | Activa los controladores y configura JSON en `snake_case` (`SnakeCaseLower`) y enums como texto en minúsculas. | Configuración JSON / renderers en DRF.    |
+| **`Program.cs` (`app.MapControllers()`)**              | Conecta las rutas definidas con atributos (`[Route]`, `[HttpGet]`) al pipeline HTTP.                           | Incluir las rutas en `urls.py`.           |
