@@ -18,6 +18,13 @@ builder.Services.AddControllers().AddJsonOptions(o =>
 
 var app = builder.Build();
 
+if (args.Contains("--seed"))
+{
+    await DbSeeder.SeedAsync(app.Services);
+    Console.WriteLine("Test data loaded successfully");
+}
+
+
 app.MapControllers();
 
 app.Run();

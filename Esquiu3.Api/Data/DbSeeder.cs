@@ -10,7 +10,7 @@ public static class DbSeeder
         using var scope = services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        await db.Database.MigrateAsync();               // crea la base y aplica migraciones
+        await db.Database.MigrateAsync(); // crea la base y aplica migraciones
 
         await SeedCanchasAsync(db);
     }
