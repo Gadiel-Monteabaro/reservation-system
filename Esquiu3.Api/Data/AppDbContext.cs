@@ -1,15 +1,25 @@
 using Esquiu3.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace Esquiu3.Api.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<Usuario, Rol, int>(options)
 {
     public DbSet<TipoCancha> TiposCancha => Set<TipoCancha>();
     public DbSet<Cancha> Canchas => Set<Cancha>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+
+        base.OnModelCreating(b);
+
+        b.Entity<Usuario>(e =>
+           {
+               e.Property(u => u.FirstName).HasMaxLength(150);
+               e.Property(u => u.LastName).HasMaxLength(150);
+           });
+
         b.Entity<TipoCancha>(e =>
         {
             e.Property(t => t.Nombre).HasMaxLength(45).IsRequired();

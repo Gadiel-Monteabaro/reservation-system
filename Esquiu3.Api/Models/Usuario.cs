@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace Esquiu3.Api.Models;
 
-public class Usuario
+public class Usuario : IdentityUser<int>
 {
     // Identity ya trae UserName, Email y PasswordHash
     public string FirstName { get; set; } = "";
