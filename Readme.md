@@ -12,7 +12,6 @@ cd Esqui3.Api
 dotnet add package Microsoft.EntityFrameworkCore.Design
 dotnet add package Pomelo.EntityFrameworkCore.MySql
 dotnet add package Microsoft.AspNetCore.Identity.EntityFrameworkCore
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer
 ```
 
 | Comando / Paquete                                   | Qué hace                                                                       | Equivalente / idea en Django                                      |
