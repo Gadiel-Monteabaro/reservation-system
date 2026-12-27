@@ -1,5 +1,6 @@
 using Esquiu3.Api.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 
 namespace Esquiu3.Api.Data;
 
@@ -8,11 +9,58 @@ public static class DbSeeder
     public static async Task SeedAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var sp = scope.ServiceProvider;
+        var db = sp.GetRequiredService<AppDbContext>();
 
-        await db.Database.MigrateAsync(); // crea la base y aplica migraciones
+        await db.Database.MigrateAsync();
 
+        await SeedRolesYUsuariosAsync(sp);      // <- nuevo
         await SeedCanchasAsync(db);
+    }
+
+    private static async Task SeedRolesYUsuariosAsync(IServiceProvider sp)
+    {
+        var roles = sp.GetRequiredService<RoleManager<Rol>>();
+        var users = sp.GetRequiredService<UserManager<Usuario>>();
+
+        // ---------- Roles ----------
+        foreach (var (nombre, desc) in new[]
+        {
+        ("Administrador", "Gestiona el sistema"),
+        ("Cliente", "Realiza las reservas"),
+    })
+        {
+            if (!await roles.RoleExistsAsync(nombre))
+                await roles.CreateAsync(new Rol { Name = nombre, Descripcion = desc });
+        }
+
+        // ---------- Usuarios ----------
+        foreach (var (username, nombre, apellido, email, rol) in new[]
+        {
+        ("victor",   "Victor",   "Oviedo",  "victor@gmail.com",   "Administrador"),
+        ("gadiel",   "Gadiel",   "Silva",   "gadiel@gmail.com",   "Cliente"),
+        ("maribel",  "Maribel",  "Riesgo",  "maribel@gmail.com",  "Cliente"),
+        ("agustin",  "Agustin",  "Tanno",   "agustin@gmail.com",  "Cliente"),
+        ("fabricio", "Fabricio", "Cocconi", "fabricio@gmail.com", "Cliente"),
+        ("marcos",   "Marcos",   "Reinoso", "marcos@gmail.com",   "Cliente"),
+    })
+        {
+            if (await users.FindByNameAsync(username) is not null) continue;
+
+            var user = new Usuario
+            {
+                UserName = username,
+                FirstName = nombre,
+                LastName = apellido,
+                Email = email,
+            };
+            var result = await users.CreateAsync(user, "prueba1234");
+            if (!result.Succeeded)
+                throw new InvalidOperationException(
+                    string.Join("; ", result.Errors.Select(e => e.Description)));
+
+            await users.AddToRoleAsync(user, rol);
+        }
     }
 
     private static async Task SeedCanchasAsync(AppDbContext db)

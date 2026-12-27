@@ -8,5 +8,5 @@ public class Usuario : IdentityUser<int>
     public string FirstName { get; set; } = "";
     public string LastName { get; set; } = "";
     public bool IsActive { get; set; } = true;
-    public DateTime DatteJoined { get; set; } = DateTime.UtcNow;
+    public DateTime DateJoined { get; set; } = DateTime.UtcNow;
 }
