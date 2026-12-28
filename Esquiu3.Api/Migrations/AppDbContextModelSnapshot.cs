@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226235624_AjustesIdentity";
+    public override string LastMigrationId => "20261228021417_AgregarReserva";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -56,6 +56,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TipoId");
 
                 b.ToTable("Canchas");
+            });
+
+        modelBuilder.Entity("Esquiu3.Api.Models.Reserva", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("CanchaId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Estado")
+                    .IsRequired()
+                    .HasMaxLength(45)
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("Fecha")
+                    .HasColumnType("TEXT");
+
+                b.Property<TimeOnly>("HoraFin")
+                    .HasColumnType("TEXT");
+
+                b.Property<TimeOnly>("HoraInicio")
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("UsuarioId")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UsuarioId");
+
+                b.HasIndex("CanchaId", "Fecha");
+
+                b.ToTable("Reservas");
             });
 
         modelBuilder.Entity("Esquiu3.Api.Models.Rol", b =>
@@ -305,6 +340,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Tipo");
+            });
+
+        modelBuilder.Entity("Esquiu3.Api.Models.Reserva", b =>
+            {
+                b.HasOne("Esquiu3.Api.Models.Cancha", "Cancha")
+                    .WithMany()
+                    .HasForeignKey("CanchaId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Esquiu3.Api.Models.Usuario", "Usuario")
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Cancha");
+
+                b.Navigation("Usuario");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<int>", b =>
