@@ -89,4 +89,15 @@ public class ReservasController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
         return Ok(await Dto(id));
     }
+
+    // GET /api/v1/reservas/pendientes
+    [HttpGet("pendientes")]
+    [Authorize(Roles = Admin)]
+    public async Task<List<ReservaDto>> Pendientes() =>
+        await db.Reservas.AsNoTracking()
+            .Where(r => r.Estado == EstadoReserva.Pendiente)
+            .OrderBy(r => r.Fecha).ThenBy(r => r.HoraInicio)
+            .Select(ToDto).ToListAsync();
+
+
 }
