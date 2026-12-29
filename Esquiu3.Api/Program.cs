@@ -50,6 +50,15 @@ builder.Services.Configure<ApiBehaviorOptions>(o =>
 
 var app = builder.Build();
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler(a => a.Run(async ctx =>
+    {
+        ctx.Response.StatusCode = 500;
+        await ctx.Response.WriteAsJsonAsync(new { error = "Error interno del servidor" });
+    }));
+}
+
 if (args.Contains("--seed"))
 {
     await DbSeeder.SeedAsync(app.Services);
