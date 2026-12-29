@@ -33,7 +33,7 @@ public class ReservasController(AppDbContext db) : ControllerBase
         return await q.OrderByDescending(r => r.Fecha).ThenByDescending(r => r.HoraInicio).Select(ToDto).ToListAsync();
     }
 
-    // GET /api/v1/reservas
+    // POST /api/v1/reservas
     [HttpPost]
     public async Task<IActionResult> Crear(CrearReservaDto dto)
     {
@@ -49,6 +49,7 @@ public class ReservasController(AppDbContext db) : ControllerBase
 
         var cancha = await db.Canchas.FindAsync(canchaId);
         if (cancha is null) return BadRequest(new { id_cancha = new[] { $"Clave primaria \"{canchaId}\" inválida - el objeto no existe." } });
+
         if (cancha.Estado != EstadoCancha.Disponible) return Invalido("La cancha no está disponible");
 
         var haySolapamiento = await db.Reservas.AnyAsync(r =>
@@ -70,5 +71,22 @@ public class ReservasController(AppDbContext db) : ControllerBase
         await db.SaveChangesAsync();
 
         return StatusCode(201, await Dto(reserva.Id));
+    }
+
+    // PATCH /api/v1/reservas/1/cancelar
+    [HttpPatch("{id:int}/cancelar")]
+    public async Task<IActionResult> Cancelar(int id)
+    {
+        var reserva = await db.Reservas.FindAsync(id);
+
+        if (reserva is null) return NotFound();
+        if (reserva.UsuarioId != UsuarioId && !User.IsInRole(Admin))
+            return StatusCode(403, new { error = "No tienes permiso para cancelar esta reserva" });
+        if (reserva.Estado is EstadoReserva.Cancelada or EstadoReserva.Finalizada)
+            return BadRequest(new { error = $"No se puede cancelar una reserva {reserva.Estado.ToString().ToLowerInvariant()}" });
+
+        reserva.Estado = EstadoReserva.Cancelada;
+        await db.SaveChangesAsync();
+        return Ok(await Dto(id));
     }
 }
