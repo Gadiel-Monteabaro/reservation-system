@@ -100,4 +100,20 @@ public class ReservasController(AppDbContext db) : ControllerBase
             .Select(ToDto).ToListAsync();
 
 
+    // PATCH /api/v1/reservas/2/confirmar
+    [HttpPatch("{id:int}/confirmar")]
+    [Authorize(Roles = Admin)]
+    public async Task<IActionResult> Confirmar(int id)
+    {
+        var reserva = await db.Reservas.Include(r => r.Cancha).FirstOrDefaultAsync(r => r.Id == id);
+        if (reserva is null) return NotFound();
+        if (reserva.Estado != EstadoReserva.Pendiente)
+            return BadRequest(new { error = "Solo se pueden confirmar reservas pendientes" });
+        if (reserva.Cancha.Estado != EstadoCancha.Disponible)
+            return Invalido("La cancha no está disponible");
+
+        reserva.Estado = EstadoReserva.Confirmada;
+        await db.SaveChangesAsync();
+        return Ok(await Dto(id));
+    }
 }
