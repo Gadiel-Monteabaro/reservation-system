@@ -51,6 +51,13 @@ builder.Services.Configure<ApiBehaviorOptions>(o =>
 
 builder.Services.AddHostedService<FinalizarReservasService>();
 
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+    p.WithOrigins("http://localhost:4200")
+     .AllowAnyHeader()
+     .AllowAnyMethod()
+     .AllowCredentials()));
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -68,6 +75,10 @@ if (args.Contains("--seed"))
     Console.WriteLine("Test data loaded successfully");
 }
 
+app.UseCors();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
