@@ -29,6 +29,7 @@ public class ReservasController(AppDbContext db) : ControllerBase
     public async Task<List<ReservaDto>> Listar()
     {
         var q = db.Reservas.AsNoTracking().AsQueryable();
+        if (!User.IsInRole(Admin)) q = q.Where(r => r.UsuarioId == UsuarioId);
 
         return await q.OrderByDescending(r => r.Fecha).ThenByDescending(r => r.HoraInicio).Select(ToDto).ToListAsync();
     }

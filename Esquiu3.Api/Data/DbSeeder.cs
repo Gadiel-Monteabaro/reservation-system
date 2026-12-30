@@ -14,8 +14,9 @@ public static class DbSeeder
 
         await db.Database.MigrateAsync();
 
-        await SeedRolesYUsuariosAsync(sp);      // <- nuevo
+        await SeedRolesYUsuariosAsync(sp);
         await SeedCanchasAsync(db);
+        await SeedReservasAsync(db);
     }
 
     private static async Task SeedRolesYUsuariosAsync(IServiceProvider sp)
@@ -103,6 +104,40 @@ public static class DbSeeder
                 Superficie = superficie,
                 Descripcion = $"Cancha de {tipoNombre.ToLowerInvariant()} de {superficie.ToLowerInvariant()}",
                 Estado = EstadoCancha.Disponible,
+            });
+        }
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedReservasAsync(AppDbContext db)
+    {
+        // Con fechas relativas no sirve comprobar "cancha + fecha + hora": si el seeder
+        // corre otro día, duplicaría. Si ya hay reservas, no hacemos nada.
+        if (await db.Reservas.AnyAsync()) return;
+
+        var hoy = DateOnly.FromDateTime(DateTime.Today);
+
+        foreach (var (fecha, inicio, fin, estado, username, nombreCancha) in new[]
+        {
+        (hoy.AddDays(-14), new TimeOnly(22, 0), new TimeOnly(23, 0),  EstadoReserva.Finalizada, "gadiel",  "Cancha 1"),
+        (hoy.AddDays(7),   new TimeOnly(22, 0), new TimeOnly(23, 0),  EstadoReserva.Confirmada, "gadiel",  "Cancha 1"),
+        (hoy.AddDays(14),  new TimeOnly(22, 0), new TimeOnly(23, 0),  EstadoReserva.Confirmada, "gadiel",  "Cancha 1"),
+        (hoy.AddDays(-14), new TimeOnly(22, 0), new TimeOnly(23, 0),  EstadoReserva.Finalizada, "maribel", "Cancha 2"),
+        (hoy.AddDays(7),   new TimeOnly(22, 0), new TimeOnly(23, 0),  EstadoReserva.Pendiente,  "maribel", "Cancha 5"),
+        (hoy.AddDays(-14), new TimeOnly(19, 0), new TimeOnly(20, 30), EstadoReserva.Finalizada, "agustin", "Cancha 1"),
+    })
+        {
+            var usuario = await db.Users.FirstAsync(u => u.UserName == username);
+            var cancha = await db.Canchas.FirstAsync(c => c.Nombre == nombreCancha);
+
+            db.Reservas.Add(new Reserva
+            {
+                UsuarioId = usuario.Id,
+                CanchaId = cancha.Id,
+                Fecha = fecha,
+                HoraInicio = inicio,
+                HoraFin = fin,
+                Estado = estado,
             });
         }
         await db.SaveChangesAsync();

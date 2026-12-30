@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Esquiu3.Api.Data;
 using Esquiu3.Api.Models;
+using Esquiu3.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -47,6 +48,8 @@ builder.Services.Configure<ApiBehaviorOptions>(o =>
         ctx.ModelState.Where(e => e.Value!.Errors.Count > 0).ToDictionary(
             e => JsonNamingPolicy.SnakeCaseLower.ConvertName(e.Key.TrimStart('$', '.')),
             e => e.Value!.Errors.Select(x => x.ErrorMessage).ToArray())));
+
+builder.Services.AddHostedService<FinalizarReservasService>();
 
 var app = builder.Build();
 
