@@ -13,3 +13,9 @@ public record CanchaDto
     string TipoNombre,
     int CantidadJugadores
 );
+
+public record BloqueOcupadoDto(TimeOnly HoraInicio, TimeOnly HoraFin, EstadoReserva Estado);
+public record DisponibilidadDto
+(
+    int IdCancha, DateOnly Fecha, EstadoCancha EstadoCancha, List<BloqueOcupadoDto> Ocupados
+);
