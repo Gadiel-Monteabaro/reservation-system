@@ -1,0 +1,163 @@
+/* Tarjeta del formulario */
+.card {
+  background-color: #ffffff !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  color: var(--text-main);
+  box-shadow: 0 4px 24px rgba(11, 9, 10, 0.06);
+  padding: 2rem !important;
+}
+
+.footer-logo img {
+  height: 30px;
+  width: 30px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* Título con una barrita de acento */
+.card h1 {
+  font-weight: 700;
+  color: var(--color-primario);
+  letter-spacing: -0.02em;
+  position: relative;
+  padding-bottom: 14px;
+}
+
+.card h1::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 40px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--color-acento);
+  transform: translateX(-50%);
+}
+
+/* Etiquetas */
+.form-label {
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+/* Inputs y selects */
+.form-control,
+.form-select {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(11, 9, 10, 0.15) !important;
+  color: var(--text-main) !important;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 0.95rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.form-control:hover,
+.form-select:hover {
+  border-color: rgba(11, 9, 10, 0.3) !important;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* Focus */
+.form-control:focus,
+.form-select:focus {
+  background-color: #ffffff !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 4px rgba(232, 93, 4, 0.12) !important;
+  outline: none;
+}
+
+/* Flecha del select */
+.form-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%235f5658' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+/* Ícono del input date/time */
+::-webkit-calendar-picker-indicator {
+  filter: none;
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Botón principal */
+.btn-success {
+  background-color: var(--primary) !important;
+  border: 1px solid var(--primary) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  padding: 12px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(232, 93, 4, 0.25) !important;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.btn-success:hover {
+  background-color: var(--primary-hover) !important;
+  border-color: var(--primary-hover) !important;
+  box-shadow: 0 6px 16px rgba(220, 47, 2, 0.3) !important;
+}
+
+.btn-success:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none !important;
+}
+
+/* Botón cancelar (usá class="btn btn-cancel" en el HTML) */
+.btn-cancel {
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+  padding: 10px;
+  border-radius: 10px;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.btn-cancel:hover {
+  color: var(--text-active);
+}
+
+/* Errores */
+.form-control.is-invalid,
+.form-select.is-invalid {
+  border-color: var(--danger) !important;
+  background-image: none !important;
+  padding-right: 14px;
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+  box-shadow: 0 0 0 4px rgba(220, 47, 2, 0.12) !important;
+}
+
+.text-danger {
+  color: var(--danger) !important;
+}
+
+.alert-danger {
+  background-color: rgba(220, 47, 2, 0.07);
+  border: 1px solid rgba(220, 47, 2, 0.25);
+  color: var(--danger);
+  border-radius: 10px;
+}

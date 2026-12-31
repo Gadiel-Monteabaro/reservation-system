@@ -1,0 +1,95 @@
+/* Encabezado */
+.main-header h1 {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.main-header h1 .highlight {
+  color: var(--primary);
+}
+
+.main-header p {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+/* Tarjetas (Cards) */
+.card {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+}
+
+/* Títulos de sección */
+.reservas-title {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+/* Tarjetas de reservas */
+.card-reserva {
+  border-left: 4px solid var(--primary) !important;
+}
+
+.card-reserva.card-accent {
+  border-left-color: var(--accent) !important;
+}
+
+.card-reserva h3 {
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Badges de estado */
+.status-badge {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-active {
+  background: rgba(22, 163, 74, 0.12);
+  color: var(--success);
+}
+
+/* Espacios disponibles */
+.card-espacio h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.card-espacio .disponible {
+  color: var(--success);
+}
+
+/* Tarjeta de perfil */
+.perfil-card {
+  background: var(--bg-card) !important;
+}
+
+.perfil-card h2 {
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.perfil-avatar {
+  width: 80px;
+  height: 80px;
+  background: var(--color-fondo);
+  border: 2px solid var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  box-shadow: var(--shadow);
+}
+
+/* Tarjeta de soporte */
+.soporte-card {
+  background: linear-gradient(135deg, var(--primary), var(--primary-hover)) !important;
+  border: none !important;
+}

@@ -1,0 +1,104 @@
+/* --- Variables Globales --- */
+:root {
+  /* Paleta base */
+  --color-fondo: #ffffff;
+  --color-primario: #e85d04;
+  --color-acento: #faa307;
+  --color-texto: #0b090a;
+  --color-texto-suave: #5f5658;
+  --color-borde: rgba(11, 9, 10, 0.1);
+
+  --primary: #e85d04;
+  --primary-hover: #dc2f02;
+  --accent: #faa307;
+  --hover-and-active: rgba(232, 93, 4, 0.1);
+
+  /* Fondos */
+  --bg-dark: #ffffff; /* fondo general */
+  --bg-card: #fff8f0; /* tarjetas: blanco apenas cálido para separarlas del fondo */
+  --bg-sidebar: #ffffff;
+
+  /* Texto */
+  --text-main: #0b090a;
+  --text-muted: #5f5658;
+  --text-active: #dc2f02; /* más oscuro que el primario para mejor contraste sobre blanco */
+
+  /* Bordes y sombras */
+  --border: rgba(11, 9, 10, 0.1);
+  --shadow: 0 10px 15px -3px rgba(11, 9, 10, 0.08), 0 4px 6px -2px rgba(11, 9, 10, 0.04);
+
+  /* Estados */
+  --success: #16a34a;
+  --warning: #f48c06;
+  --danger: #dc2f02;
+
+  /* Animaciones */
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- Reseteo Base --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+}
+
+/* --- Layout Utilitarios Globales --- */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.d-block {
+  display: block;
+}
+
+/* --- Botones Globales --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: var(--transition);
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-outline {
+  background-color: transparent;
+  border-color: var(--border);
+  color: var(--text-main);
+}
+
+.btn-outline:hover {
+  background-color: var(--hover-and-active);
+  border-color: var(--primary);
+}

@@ -1,0 +1,151 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h4 fw-bold mb-0">Resumen del sistema</h1>
+    <span class="text-secondary small">
+        <i class="bi bi-person-circle me-1"></i>Hola, Administrador
+    </span>
+</div>
+
+@if (error()) {
+<div class="alert alert-danger">{{ error() }}</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+                <p class="card-text text-secondary small mb-1">
+                    <i class="bi bi-calendar2-check me-1"></i>Total Reservas
+                </p>
+                <span class="fs-2 fw-bold text-white">{{ totalReservas() }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+                <p class="card-text text-secondary small mb-1">
+                    <i class="bi bi-hourglass-split me-1"></i>Pendientes
+                </p>
+                <span class="fs-2 fw-bold text-white">{{ totalPendientes() }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-4">
+        <div class="card bg-dark border-secondary h-100">
+            <div class="card-body">
+                <p class="card-text text-secondary small mb-1">
+                    <i class="bi bi-grid me-1"></i>Canchas
+                </p>
+                <span class="fs-2 fw-bold text-white">{{ totalCanchas() }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pendientes de aprobación -->
+<div class="card bg-dark border-secondary mb-4">
+    <div class="card-header border-secondary d-flex align-items-center gap-2">
+        <i class="bi bi-hourglass-split text-warning"></i>
+        <h2 class="mb-0 text-white fs-5">Pendientes de aprobación</h2>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-secondary fw-normal small px-3 py-3">Usuario</th>
+                        <th class="text-secondary fw-normal small px-3 py-3">Cancha</th>
+                        <th class="text-secondary fw-normal small px-3 py-3">Horario</th>
+                        <th class="text-secondary fw-normal small px-3 py-3 text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (r of pendientes(); track r.id) {
+                    <tr>
+                        <td class="px-3 py-3">{{ r.nombre_usuario }}</td>
+                        <td class="px-3 py-3">{{ nombreCancha(r.id_cancha) }}</td>
+                        <td class="px-3 py-3 text-secondary">
+                            {{ r.fecha }} · {{ r.hora_inicio.slice(0, 5) }} a {{ r.hora_fin.slice(0, 5) }}
+                        </td>
+                        <td class="px-3 py-3 text-end">
+                            <button type="button" class="btn btn-success btn-sm me-2"
+                                (click)="confirmar(r.id)">Confirmar</button>
+                            <button type="button" class="btn btn-outline-danger btn-sm"
+                                (click)="rechazar(r.id)">Rechazar</button>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="4" class="px-3 py-3 text-center text-secondary small">
+                            No hay reservas pendientes.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Últimos movimientos -->
+<div class="card bg-dark border-secondary">
+    <div class="card-header border-secondary d-flex align-items-center gap-2">
+        <i class="bi bi-clock-history text-primary"></i>
+        <h2 class="mb-0 text-white fs-5">Últimos movimientos</h2>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="text-secondary fw-normal small px-3 py-3">Usuario</th>
+                        <th class="text-secondary fw-normal small px-3 py-3">Cancha</th>
+                        <th class="text-secondary fw-normal small px-3 py-3">Horario</th>
+                        <th class="text-secondary fw-normal small px-3 py-3">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (r of ultimos(); track r.id) {
+                    <tr>
+                        <td class="px-3 py-3">#{{ r.nombre_usuario }}</td>
+                        <td class="px-3 py-3">{{ nombreCancha(r.id_cancha) }}</td>
+                        <td class="px-3 py-3 text-secondary">
+                            {{ r.fecha }} · {{ r.hora_inicio.slice(0, 5) }}
+                        </td>
+                        <td class="px-3 py-3">
+                            @switch (r.estado) {
+                            @case ('confirmada') {
+                            <span class="badge rounded-pill badge-ok">
+                                <i class="bi bi-check-circle me-1"></i>Confirmada
+                            </span>
+                            }
+                            @case ('pendiente') {
+                            <span class="badge rounded-pill badge-pendiente">
+                                <i class="bi bi-hourglass-split me-1"></i>Pendiente
+                            </span>
+                            }
+                            @case ('cancelada') {
+                            <span class="badge rounded-pill badge-cancelado">
+                                <i class="bi bi-x-circle me-1"></i>Cancelada
+                            </span>
+                            }
+                            @default {
+                            <span class="badge rounded-pill badge-ok">
+                                <i class="bi bi-flag me-1"></i>Finalizada
+                            </span>
+                            }
+                            }
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="4" class="px-3 py-3 text-center text-secondary small">
+                            No hay reservas registradas.
+                        </td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
