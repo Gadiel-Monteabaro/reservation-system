@@ -32,4 +32,22 @@ public class CanchasController(AppDbContext db) : ControllerBase
             .Where(c => c.Id == id).Select(ToDto).FirstOrDefaultAsync();
         return cancha is null ? NotFound() : cancha;
     }
+
+    [HttpGet("{id:int}/disponibilidad")]
+    public async Task<ActionResult<DisponibilidadDto>> Disponibilidad(int id, [FromQuery] DateOnly? fecha)
+    {
+        if (fecha is null)
+            return BadRequest(new { fecha = new[] { "Este campo es requerido" } });
+
+        var cancha = await db.Canchas.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id);
+        if (cancha is null) return NotFound();
+
+        var ocupados = await db.Reservas.AsNoTracking()
+            .Where(r => r.CanchaId == id && r.Fecha == fecha && r.Estado != EstadoReserva.Cancelada)
+            .OrderBy(r => r.HoraInicio)
+            .Select(r => new BloqueOcupadoDto(r.HoraInicio, r.HoraFin, r.Estado))
+            .ToListAsync();
+
+        return new DisponibilidadDto(cancha.Id, fecha.Value, cancha.Estado, ocupados);
+    }
 }
