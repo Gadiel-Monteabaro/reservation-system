@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { Cancha } from '../models/cancha';
+import { Cancha, Disponibilidad } from '../models/cancha';
 
 @Injectable({ providedIn: 'root' })
 export class CanchaService {
@@ -16,5 +16,11 @@ export class CanchaService {
 
   obtener(id: number): Observable<Cancha> {
     return this.http.get<Cancha>(`${this.api}${id}/`);
+  }
+
+  disponibilidad(id: number, fecha: string): Observable<Disponibilidad> {
+    return this.http.get<Disponibilidad>(`${this.api}${id}/disponibilidad/`, {
+      params: { fecha },
+    });
   }
 }

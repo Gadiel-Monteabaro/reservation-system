@@ -7,6 +7,8 @@ import { ReservaService } from '../../../services/reserva';
 import { CanchaService } from '../../../services/cancha';
 import { NuevaReserva } from '../../../models/reserva';
 import { Cancha } from '../../../models/cancha';
+import { catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { Disponibilidad } from '../../../models/cancha';
 
 // Duraciones que acepta el backend, en minutos
 export const DURACIONES = [
@@ -50,6 +52,22 @@ export class FormularioReserva {
     initialValue: [] as Cancha[],
   });
 
+  // Cada vez que cambia la cancha o la fecha, consulta los horarios ocupados
+  disponibilidad = toSignal(
+    this.reservaForm.valueChanges.pipe(
+      map(({ cancha, fecha }) => ({ cancha, fecha })),
+      distinctUntilChanged((a, b) => a.cancha === b.cancha && a.fecha === b.fecha),
+      switchMap(({ cancha, fecha }) =>
+        cancha && fecha
+          ? this.canchaService
+              .disponibilidad(Number(cancha), fecha)
+              .pipe(catchError(() => of(null)))
+          : of(null),
+      ),
+    ),
+    { initialValue: null as Disponibilidad | null },
+  );
+
   onSubmit() {
     if (this.reservaForm.invalid) {
       this.reservaForm.markAllAsTouched();
@@ -92,7 +110,7 @@ export class FormularioReserva {
   }
 
   private mensajeDeError(e: HttpErrorResponse): string {
-    if (e.status === 403) return 'Tenés que iniciar sesión para reservar.';
+    if (e.status === 401 || e.status === 403) return 'Tenés que iniciar sesión para reservar.';
     if (e.status === 400) {
       const err = e.error;
       if (err?.non_field_errors?.length) return err.non_field_errors[0];
