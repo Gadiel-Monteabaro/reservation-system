@@ -11,14 +11,13 @@ public class FinalizarReservasService(
 
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
-        var tz = ZonaHoraria();
         using var timer = new PeriodicTimer(Intervalo);
 
         do   // corre una vez al arrancar y después cada 5 minutos
         {
             try
             {
-                await FinalizarAsync(tz, ct);
+                await FinalizarAsync(ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -27,15 +26,12 @@ public class FinalizarReservasService(
         } while (await timer.WaitForNextTickAsync(ct));
     }
 
-    private async Task FinalizarAsync(TimeZoneInfo tz, CancellationToken ct)
+    private async Task FinalizarAsync(CancellationToken ct)
     {
-        // La hora de las reservas es la de Argentina, no la UTC del servidor
-        var ahora = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz).DateTime;
+        var ahora = HoraArgentina.Ahora();
         var hoy = DateOnly.FromDateTime(ahora);
         var hora = TimeOnly.FromDateTime(ahora);
 
-        // Un servicio en segundo plano vive siempre, pero el DbContext no: cada pasada
-        // necesita su propio "scope"
         using var scope = scopes.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
@@ -46,16 +42,5 @@ public class FinalizarReservasService(
 
         if (cantidad > 0)
             log.LogInformation("{Cantidad} reservas pasaron a finalizada", cantidad);
-    }
-
-    private static TimeZoneInfo ZonaHoraria()
-    {
-        // El nombre de la zona depende del sistema operativo
-        foreach (var id in new[] { "America/Argentina/Cordoba", "Argentina Standard Time" })
-        {
-            try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
-            catch (TimeZoneNotFoundException) { }
-        }
-        return TimeZoneInfo.CreateCustomTimeZone("ART", TimeSpan.FromHours(-3), "ART", "ART");
     }
 }

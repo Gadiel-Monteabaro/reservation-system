@@ -3,6 +3,7 @@ using System.Security.Claims;
 using Esquiu3.Api.Data;
 using Esquiu3.Api.Dtos;
 using Esquiu3.Api.Models;
+using Esquiu3.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -47,6 +48,13 @@ public class ReservasController(AppDbContext db) : ControllerBase
             );
 
         if (fin <= inicio) return Invalido("La hora de fin debe ser posterior a la de inicio");
+
+        if (fin <= inicio)
+            return Invalido("La hora de fin debe ser posterior a la de inicio.");
+
+        // No se puede reservar en el pasado (hora de Argentina, no la del servidor)
+        if (fecha.ToDateTime(inicio) <= HoraArgentina.Ahora())
+            return Invalido("No se puede reservar en una fecha u horario que ya pasó.");
 
         var cancha = await db.Canchas.FindAsync(canchaId);
         if (cancha is null) return BadRequest(new { id_cancha = new[] { $"Clave primaria \"{canchaId}\" inválida - el objeto no existe." } });
